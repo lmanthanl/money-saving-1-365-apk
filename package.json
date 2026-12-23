@@ -1,0 +1,16 @@
+{
+  "name": "money-saving-1-365",
+  "version": "1.0.0",
+  "description": "1-365 INR Daily Money Saving Tracker APK",
+  "private": true,
+  "scripts": {
+    "sync": "cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/core": "^7.0.0",
+    "@capacitor/android": "^7.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.0.0"
+  }
+}
