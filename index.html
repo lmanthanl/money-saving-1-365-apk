@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>1–365 Saver</title>
+  <style>
+    :root {
+      --bg: #f4f5f7;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --accent: #0f766e;
+      --accent-dark: #115e59;
+      --accent-soft: #ccfbf1;
+      --saved-bg: #10b981;
+      --saved-text: #ffffff;
+      --danger: #dc2626;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 40px;
+    }
+
+    .container {
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    header {
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      margin: 0 0 4px;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 2px;
+    }
+
+    .stat-value {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--saved-bg);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .quick-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    input[type="number"] {
+      flex: 1;
+      padding: 12px 14px;
+      font-size: 16px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      outline: none;
+      background: #fff;
+      color: var(--text);
+    }
+
+    input[type="number"]:focus {
+      border-color: var(--accent);
+    }
+
+    button {
+      border: none;
+      border-radius: 12px;
+      padding: 12px 18px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.08s ease, background 0.15s ease;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-dark);
+    }
+
+    .feedback {
+      margin-top: 10px;
+      font-size: 13px;
+      min-height: 18px;
+      color: var(--muted);
+    }
+
+    .feedback.ok {
+      color: #047857;
+      font-weight: 500;
+    }
+
+    .feedback.warn {
+      color: var(--danger);
+      font-weight: 500;
+    }
+
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .filters {
+      display: flex;
+      gap: 6px;
+    }
+
+    .pill {
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 999px;
+      background: #e5e7eb;
+      color: #374151;
+    }
+
+    .pill.active {
+      background: var(--text);
+      color: #fff;
+    }
+
+    .btn-reset {
+      padding: 6px 10px;
+      font-size: 12px;
+      background: transparent;
+      color: var(--danger);
+      border: 1px solid #fecaca;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+
+    .tile {
+      aspect-ratio: 1 / 0.85;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .tile.saved {
+      background: var(--saved-bg);
+      border-color: var(--saved-bg);
+      color: var(--saved-text);
+    }
+
+    .tile.highlight {
+      outline: 2.5px solid var(--accent);
+      outline-offset: 1px;
+    }
+
+    .empty {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 20px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>1–365 Saver</h1>
+      <p class="subtitle">Save any amount from ₹1 to ₹365 once a day. Goal: ₹66,795.</p>
+    </header>
+
+    <div class="card">
+      <div class="stats">
+        <div>
+          <div class="stat-label">Saved</div>
+          <div class="stat-value" id="totalSaved">₹0</div>
+        </div>
+        <div>
+          <div class="stat-label">Remaining</div>
+          <div class="stat-value" id="totalRemaining">₹66,795</div>
+        </div>
+        <div>
+          <div class="stat-label">Days Done</div>
+          <div class="stat-value" id="daysDone">0/365</div>
+        </div>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <div class="progress-meta">
+        <span id="progressPct">0% complete</span>
+        <span>Target: ₹66,795</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <form class="quick-row" id="quickForm">
+        <input
+          type="number"
+          id="amountInput"
+          min="1"
+          max="365"
+          inputmode="numeric"
+          placeholder="Enter amount (1–365)..."
+          required
+        />
+        <button type="submit" class="btn-primary">Check</button>
+      </form>
+      <div class="feedback" id="feedback">Type an amount to mark it saved without scrolling.</div>
+    </div>
+
+    <div class="card">
+      <div class="toolbar">
+        <div class="filters">
+          <button type="button" class="pill active" data-filter="all">All</button>
+          <button type="button" class="pill" data-filter="remaining">Left</button>
+          <button type="button" class="pill" data-filter="saved">Saved</button>
+        </div>
+        <button type="button" class="btn-reset" id="resetBtn">Reset</button>
+      </div>
+      <div class="grid" id="grid"></div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "saver_1_365_days_v1";
+    const TOTAL_DAYS = 365;
+    const GOAL = (TOTAL_DAYS * (TOTAL_DAYS + 1)) / 2; // 66795
+
+    let savedSet = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"));
+    let currentFilter = "all";
+    let lastHighlighted = null;
+
+    const totalSavedEl = document.getElementById("totalSaved");
+    const totalRemainingEl = document.getElementById("totalRemaining");
+    const daysDoneEl = document.getElementById("daysDone");
+    const progressFillEl = document.getElementById("progressFill");
+    const progressPctEl = document.getElementById("progressPct");
+    const feedbackEl = document.getElementById("feedback");
+    const amountInput = document.getElementById("amountInput");
+    const quickForm = document.getElementById("quickForm");
+    const gridEl = document.getElementById("grid");
+    const resetBtn = document.getElementById("resetBtn");
+
+    function persist() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify([...savedSet]));
+    }
+
+    function formatINR(num) {
+      return "₹" + num.toLocaleString("en-IN");
+    }
+
+    function setFeedback(text, type = "") {
+      feedbackEl.textContent = text;
+      feedbackEl.className = "feedback" + (type ? " " + type : "");
+    }
+
+    function renderStats() {
+      let sum = 0;
+      savedSet.forEach((n) => (sum += n));
+      const pct = ((sum / GOAL) * 100).toFixed(1);
+
+      totalSavedEl.textContent = formatINR(sum);
+      totalRemainingEl.textContent = formatINR(GOAL - sum);
+      daysDoneEl.textContent = `${savedSet.size}/${TOTAL_DAYS}`;
+      progressFillEl.style.width = `${Math.min(100, (sum / GOAL) * 100)}%`;
+      progressPctEl.textContent = `${pct}% complete`;
+    }
+
+    function renderGrid() {
+      gridEl.innerHTML = "";
+      let count = 0;
+
+      for (let i = 1; i <= TOTAL_DAYS; i++) {
+        const isSaved = savedSet.has(i);
+        if (currentFilter === "saved" && !isSaved) continue;
+        if (currentFilter === "remaining" && isSaved) continue;
+
+        count++;
+        const tile = document.createElement("button");
+        tile.type = "button";
+        tile.className =
+          "tile" +
+          (isSaved ? " saved" : "") +
+          (lastHighlighted === i ? " highlight" : "");
+        tile.textContent = "₹" + i;
+        tile.dataset.amount = i;
+        tile.addEventListener("click", () => toggleAmount(i));
+        gridEl.appendChild(tile);
+      }
+
+      if (count === 0) {
+        const empty = document.createElement("div");
+        empty.className = "empty";
+        empty.textContent =
+          currentFilter === "saved"
+            ? "No amounts saved yet."
+            : "All 365 days completed!";
+        gridEl.appendChild(empty);
+      }
+    }
+
+    function toggleAmount(val) {
+      if (savedSet.has(val)) {
+        savedSet.delete(val);
+        setFeedback(`Unmarked ${formatINR(val)}.`, "");
+      } else {
+        savedSet.add(val);
+        setFeedback(`Marked ${formatINR(val)} as saved!`, "ok");
+      }
+      lastHighlighted = val;
+      persist();
+      renderStats();
+      renderGrid();
+    }
+
+    quickForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const raw = amountInput.value.trim();
+      const val = Number(raw);
+
+      if (!Number.isInteger(val) || val < 1 || val > TOTAL_DAYS) {
+        setFeedback("Enter a whole number from 1 to 365.", "warn");
+        return;
+      }
+
+      toggleAmount(val);
+      amountInput.value = "";
+      amountInput.focus();
+
+      const targetTile = gridEl.querySelector(`[data-amount="${val}"]`);
+      if (targetTile) {
+        targetTile.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    });
+
+    document.querySelectorAll(".pill").forEach((pill) => {
+      pill.addEventListener("click", () => {
+        document.querySelectorAll(".pill").forEach((p) => p.classList.remove("active"));
+        pill.classList.add("active");
+        currentFilter = pill.dataset.filter;
+        renderGrid();
+      });
+    });
+
+    resetBtn.addEventListener("click", () => {
+      if (savedSet.size === 0) return;
+      if (confirm("Reset all saved days back to zero?")) {
+        savedSet.clear();
+        lastHighlighted = null;
+        persist();
+        renderStats();
+        renderGrid();
+        setFeedback("Progress reset.", "");
+      }
+    });
+
+    renderStats();
+    renderGrid();
+  </script>
+</body>
+</html>
